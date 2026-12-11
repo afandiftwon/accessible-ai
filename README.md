@@ -2,9 +2,9 @@
 
 Prototype implementing the AccessAble AI technical design baseline:
 
-- ESP32 DevKit reads HC-SR04, receives camera detections over UART2, runs distance
+- ESP32 DevKit reads HC-SR04, receives server-side camera detections over MQTT, runs distance
   status fusion, displays it on an SSD1306 OLED, and publishes MQTT telemetry.
-- ESP32-CAM serves `/capture` and `/status`; UART sends JSON Lines to the DevKit.
+- ESP32-CAM captures VGA JPEG frames and uploads them to the server-side inference endpoint.
 - Python backend validates MQTT payloads with Pydantic and stores telemetry and
   device events in SQLite.
 - Streamlit dashboard reads the backend state, shows status/history, and optionally
@@ -36,15 +36,14 @@ variables.
 
 ## 2. Flash the ESP32 DevKit
 
-Edit Wi-Fi and broker settings in
-`firmware/esp32-main/src/main.cpp`. MQTT username/password may be set there for
-the development broker. The broker address must be the laptop's LAN address,
-not `127.0.0.1`.
+Edit Wi-Fi and HiveMQ Cloud settings in
+`firmware/esp32-main/src/main.cpp`: Wi-Fi SSID/password, broker hostname,
+port `8883`, and MQTT username/password. Do not commit real credentials.
 
 Wire HC-SR04 TRIG/ECHO to GPIO25/GPIO26; use the documented 1 kΩ / 1.8 kΩ
-voltage divider on ECHO. Connect OLED SDA/SCL to GPIO21/GPIO22. Connect camera
-GPIO13 TX to DevKit GPIO32 RX, camera GPIO14 RX to DevKit GPIO33 TX, and share
-ground. Build and upload `firmware/esp32-main` using PlatformIO.
+voltage divider on ECHO. Connect the passive buzzer to GPIO27 and the OLED
+SDA/SCL to GPIO21/GPIO22. Share ground between all connected modules. Build
+and upload `firmware/esp32-main` using PlatformIO.
 
 ## 3. Flash the ESP32-CAM
 
@@ -54,20 +53,15 @@ Edit Wi-Fi settings in `firmware/esp32-cam/src/main.cpp`. Build and upload
 - `GET /capture` — one JPEG snapshot.
 - `GET /status` — camera/PSRAM and inference integration status.
 
-The camera firmware runs FOMO when the exported Edge Impulse Arduino library is
-available. Export the trained object-detection model as an Arduino library,
-place it under `firmware/esp32-cam/lib/edge_impulse/`, and rename its generated
-top-level inference header to `model_inferencing.h`. The code crops/resizes each
-camera frame to the model's declared input size, invokes `run_classifier`, and
-sends normalized detection centers over UART. Without that trained library, it
-continues in camera-preview mode and reports inference unavailable; it does not
-fabricate object detections.
+The camera firmware uploads JPEG frames for server-side inference. ESP32-CAM
+does not perform FOMO inference on-device in the revised MVP.
 
 ## MQTT contract
 
-- `accessable/001/telemetry`: QoS 0, not retained.
-- `accessable/001/status`: QoS 1, retained; Last Will reports offline.
-- `accessable/001/events`: QoS 1, event history.
+- `accessable-001/detection`: QoS 1; ESP32 DevKit subscribes for server-side inference results.
+- `accessable-001/telemetry`: QoS 0, not retained.
+- `accessable-001/status`: QoS 1, retained; Last Will reports offline.
+- `accessable-001/events`: QoS 1, event history.
 
 Telemetry follows the nested schema in the TDS. Obstacle thresholds are `<50 cm`
 BAHAYA, `50–100 cm` WASPADA, `>100 cm` AMAN, and invalid/stale measurements
