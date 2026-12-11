@@ -2,17 +2,7 @@
 
 Implementasi baseline backend/dashboard berdasarkan TDS v1.4. Proyek ini sengaja tidak mengarang pemanggilan CLI atau API `.eim`: mode mock dapat dijalankan dan diuji sekarang, sedangkan adapter runtime Edge Impulse menolak start sampai integrasi runtime Linux yang cocok dengan hasil ekspor model diverifikasi.
 
-<<<<<<< HEAD
 ## Arsitektur
-=======
-- ESP32 DevKit reads HC-SR04, receives server-side camera detections over MQTT, runs distance
-  status fusion, displays it on an SSD1306 OLED, and publishes MQTT telemetry.
-- ESP32-CAM captures VGA JPEG frames and uploads them to the server-side inference endpoint.
-- Python backend validates MQTT payloads with Pydantic and stores telemetry and
-  device events in SQLite.
-- Streamlit dashboard reads the backend state, shows status/history, and optionally
-  fetches the camera snapshot.
->>>>>>> b0185e8 (ini firmware esp32-main)
 
 - ESP32-CAM mengirim satu JPEG VGA melalui `POST /api/v1/frame`.
 - FastAPI memvalidasi Bearer Token, `X-Device-Id`, `X-Sequence-Id`, MIME, ukuran, dan dekode JPEG.
@@ -47,7 +37,6 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-<<<<<<< HEAD
 Isi `.env`:
 
 - `API_TOKEN`: token acak panjang untuk ESP32-CAM dan dashboard.
@@ -57,16 +46,6 @@ Isi `.env`:
 - `MQTT_USERNAME` dan `MQTT_PASSWORD`: kredensial HiveMQ, jangan commit `.env`.
 - `INFERENCE_MODE=mock` untuk pengembangan/testing.
 - `EDGE_IMPULSE_MODEL_PATH` dan `INFERENCE_MODE=edge-impulse` hanya setelah adapter runtime resmi dipasang.
-=======
-Edit Wi-Fi and HiveMQ Cloud settings in
-`firmware/esp32-main/src/main.cpp`: Wi-Fi SSID/password, broker hostname,
-port `8883`, and MQTT username/password. Do not commit real credentials.
-
-Wire HC-SR04 TRIG/ECHO to GPIO25/GPIO26; use the documented 1 kΩ / 1.8 kΩ
-voltage divider on ECHO. Connect the passive buzzer to GPIO27 and the OLED
-SDA/SCL to GPIO21/GPIO22. Share ground between all connected modules. Build
-and upload `firmware/esp32-main` using PlatformIO.
->>>>>>> b0185e8 (ini firmware esp32-main)
 
 `MQTT` otomatis nonaktif jika host/username/password belum diisi. Backend tetap bisa berjalan tanpa broker.
 
@@ -74,27 +53,15 @@ and upload `firmware/esp32-main` using PlatformIO.
 
 Dari direktori `backend/`:
 
-<<<<<<< HEAD
 ```bash
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-=======
-The camera firmware uploads JPEG frames for server-side inference. ESP32-CAM
-does not perform FOMO inference on-device in the revised MVP.
->>>>>>> b0185e8 (ini firmware esp32-main)
 
 Pengecekan:
 
-<<<<<<< HEAD
 ```bash
 curl http://127.0.0.1:8000/health
 ```
-=======
-- `accessable-001/detection`: QoS 1; ESP32 DevKit subscribes for server-side inference results.
-- `accessable-001/telemetry`: QoS 0, not retained.
-- `accessable-001/status`: QoS 1, retained; Last Will reports offline.
-- `accessable-001/events`: QoS 1, event history.
->>>>>>> b0185e8 (ini firmware esp32-main)
 
 Upload JPEG mentah (bukan multipart):
 

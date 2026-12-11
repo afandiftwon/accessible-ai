@@ -2,8 +2,8 @@
 
 #include <WiFi.h>
 
-#include "../include/config.h"
-#include "../include/system_data.h"
+#include "config.h"
+#include "system_data.h"
 
 namespace accessable {
 namespace {

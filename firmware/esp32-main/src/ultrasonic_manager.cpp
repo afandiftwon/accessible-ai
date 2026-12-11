@@ -1,7 +1,7 @@
 #include "ultrasonic_manager.h"
 
-#include "../include/config.h"
-#include "../include/system_data.h"
+#include "config.h"
+#include "system_data.h"
 #include "distance_processor.h"
 
 namespace accessable {
