@@ -39,7 +39,11 @@ void setup() {
     }
 
     // Initialize uploader
-    ImageUploader::begin();
+    // Initialize uploader
+    if (!ImageUploader::begin()) {
+        StatusManager::error("HTTP uploader initialization failed.");
+        return;
+    }
 
     // Initialize capture scheduler
     CaptureScheduler::begin();
@@ -96,8 +100,31 @@ void loop() {
     // Upload frame
     bool uploaded = ImageUploader::upload(packet);
 
+    for (uint8_t attempt = 0;
+        !uploaded && RetryManager::canRetry(attempt);
+        attempt++) {
+
+        if (!WiFiManager::isConnected()) {
+            StatusManager::warning("WiFi disconnected. Retry aborted.");
+            break;
+        }
+
+        RetryManager::wait(attempt);
+
+        if (!WiFiManager::isConnected()) {
+            StatusManager::warning("WiFi disconnected. Retry aborted.");
+            break;
+        }
+
+        Serial.printf("[RETRY] Attempt %u/%u\n",
+            static_cast<unsigned>(attempt + 1),
+            static_cast<unsigned>(HTTP_MAX_RETRIES));
+
+        uploaded = ImageUploader::upload(packet);
+    }
+
     if (!uploaded) {
-        StatusManager::warning("Frame upload failed.");
+        StatusManager::warning("Frame upload failed after retries.");
     }
 
     // Release camera framebuffer

@@ -78,9 +78,7 @@ camera_config_t createCameraConfig() {
     config.fb_count = 2;
 
     // Select framebuffer location based on available PSRAM
-    config.fb_location = psramFound()
-        ? CAMERA_FB_IN_PSRAM
-        : CAMERA_FB_IN_DRAM;
+    config.fb_location = CAMERA_FB_IN_PSRAM;
 
     config.grab_mode = CAMERA_GRAB_LATEST;
 

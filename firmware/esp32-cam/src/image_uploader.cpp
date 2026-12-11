@@ -15,7 +15,7 @@ namespace {
     HTTPClient http;
 }
 
-void begin() {
+bool begin() {
     // Development only.
     // Replace with setCACert() before production.
     secureClient.setInsecure();
@@ -23,6 +23,8 @@ void begin() {
     initialized = true;
 
     Serial.println("[UPLOAD] HTTP uploader initialized.");
+
+    return true;
 }
 
 bool upload(const UploadPacket& packet) {

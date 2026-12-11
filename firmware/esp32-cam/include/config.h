@@ -18,7 +18,7 @@
 // SERVER CONFIGURATION
 // ==========================================
 
-#define SERVER_URL "https://your-domain.example/api/v1/frame"
+#define SERVER_URL "https://abc-def.trycloudflare.com/api/v1/frame"
 #define API_TOKEN "YOUR_API_TOKEN"
 
 // ==========================================
@@ -45,7 +45,9 @@
 // ==========================================
 
 #define WIFI_CONNECT_TIMEOUT_MS 15000
-#define WIFI_RECONNECT_INTERVAL_MS 10000
+
+#define WIFI_RECONNECT_INITIAL_DELAY_MS 1000
+#define WIFI_RECONNECT_MAX_DELAY_MS 30000
 
 // ==========================================
 // SERIAL CONFIGURATION
