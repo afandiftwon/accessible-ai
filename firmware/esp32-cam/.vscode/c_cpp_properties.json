@@ -1,0 +1,12 @@
+{
+    "configurations": [
+        {
+            "name": "PlatformIO",
+            "compileCommands": "${workspaceFolder}/compile_commands.json",
+            "intelliSenseMode": "linux-gcc-x64",
+            "cppStandard": "gnu++17",
+            "cStandard": "gnu11"
+        }
+    ],
+    "version": 4
+}
