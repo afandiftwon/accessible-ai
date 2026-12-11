@@ -7,17 +7,17 @@
 namespace accessable {
 namespace {
 void setTone(bool enabled) {
-  ledcWrite(config::BUZZER_PIN, enabled ? 128 : 0);
+  ledcWrite(config::BUZZER_PWM_CHANNEL, enabled ? 128 : 0);
   systemState.buzzer.toneOn = enabled;
 }
 }  // namespace
 
 void initializeBuzzer() {
   pinMode(config::BUZZER_PIN, OUTPUT);
-  ledcAttachChannel(config::BUZZER_PIN, config::BUZZER_FREQUENCY_HZ,
-                     config::BUZZER_PWM_RESOLUTION,
-                     config::BUZZER_PWM_CHANNEL);
-  ledcWrite(config::BUZZER_PIN, 0);
+  ledcSetup(config::BUZZER_PWM_CHANNEL, config::BUZZER_FREQUENCY_HZ,
+            config::BUZZER_PWM_RESOLUTION);
+  ledcAttachPin(config::BUZZER_PIN, config::BUZZER_PWM_CHANNEL);
+  ledcWrite(config::BUZZER_PWM_CHANNEL, 0);
   systemState.buzzer.pattern = BuzzerPattern::OFF;
   systemState.buzzer.toneOn = false;
   systemState.buzzer.phaseAt = millis();
