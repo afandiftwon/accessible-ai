@@ -1,4 +1,6 @@
 # AccessAble AI
+Obstacle Detection and Object Recognition Assistance System
+
 
 Prototype implementing the AccessAble AI technical design baseline:
 
@@ -9,7 +11,7 @@ Prototype implementing the AccessAble AI technical design baseline:
   device events in SQLite.
 - Streamlit dashboard reads the backend state, shows status/history, and optionally
   fetches the camera snapshot.
-
+  
 This prototype is not a validated mobility or safety device.
 
 ## 1. Configure and run the backend/dashboard
