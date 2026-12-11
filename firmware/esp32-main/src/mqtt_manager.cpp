@@ -45,7 +45,7 @@ bool isMqttConnected() {
 
 void publishStatus(const char* status) {
   if (!mqtt.connected()) return;
-  StaticJsonDocument<160> payload;
+  JsonDocument payload;
   payload["device_id"] = config::DEVICE_ID;
   payload["status"] = status;
   payload["timestamp"] = nullptr;
@@ -57,7 +57,7 @@ void publishStatus(const char* status) {
 
 void publishEvent(const char* event) {
   if (!mqtt.connected()) return;
-  StaticJsonDocument<192> payload;
+  JsonDocument payload;
   payload["device_id"] = config::DEVICE_ID;
   payload["event"] = event;
   payload["uptime_ms"] = millis();
@@ -100,7 +100,7 @@ void publishTelemetry(uint32_t now) {
   const bool sensorFresh = isDistanceFresh(systemState.distance, now);
   const bool detectionFresh = isDetectionFresh(now);
 
-  StaticJsonDocument<768> payload;
+  JsonDocument payload;
   payload["device_id"] = config::DEVICE_ID;
   payload["sequence"] = systemState.telemetrySequence++;
   payload["timestamp"] = nullptr;
