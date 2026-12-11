@@ -1,23 +1,29 @@
 #include "buzzer_manager.h"
 
 #include "config.h"
-#include "system_data.h"
 #include "distance_processor.h"
+#include "system_data.h"
 
 namespace accessable {
 namespace {
 
-constexpr uint8_t kBuzzerDutyOn = 128;
-constexpr uint8_t kBuzzerDutyOff = 0;
+bool buzzerPwmReady = false;
 
 void setTone(bool enabled) {
-  if (enabled) {
-    ledcWriteTone(config::BUZZER_PWM_CHANNEL, config::BUZZER_FREQUENCY_HZ);
-    ledcWrite(config::BUZZER_PWM_CHANNEL, kBuzzerDutyOn);
-  } else {
-    ledcWriteTone(config::BUZZER_PWM_CHANNEL, 0);
-    ledcWrite(config::BUZZER_PWM_CHANNEL, kBuzzerDutyOff);
+  if (!buzzerPwmReady) {
+    systemState.buzzer.toneOn = false;
+    return;
   }
+
+  if (enabled) {
+    ledcWriteTone(
+        config::BUZZER_PWM_CHANNEL,
+        config::BUZZER_FREQUENCY_HZ);
+    ledcWrite(config::BUZZER_PWM_CHANNEL, 128);
+  } else {
+    ledcWrite(config::BUZZER_PWM_CHANNEL, 0);
+  }
+
   systemState.buzzer.toneOn = enabled;
 }
 
@@ -57,10 +63,23 @@ BuzzerPattern evaluatePattern(BuzzerPattern current, float distance) {
 }  // namespace
 
 void initializeBuzzer() {
-  ledcSetup(config::BUZZER_PWM_CHANNEL, config::BUZZER_FREQUENCY_HZ,
-            config::BUZZER_PWM_RESOLUTION);
-  ledcAttachPin(config::BUZZER_PIN, config::BUZZER_PWM_CHANNEL);
-  ledcWrite(config::BUZZER_PWM_CHANNEL, kBuzzerDutyOff);
+  pinMode(config::BUZZER_PIN, OUTPUT);
+  digitalWrite(config::BUZZER_PIN, LOW);
+
+  ledcSetup(
+      config::BUZZER_PWM_CHANNEL,
+      config::BUZZER_FREQUENCY_HZ,
+      config::BUZZER_PWM_RESOLUTION);
+  ledcAttachPin(
+      config::BUZZER_PIN,
+      config::BUZZER_PWM_CHANNEL);
+  buzzerPwmReady = true;
+
+  if (buzzerPwmReady) {
+    ledcWrite(config::BUZZER_PWM_CHANNEL, 0);
+  } else {
+    Serial.println("BUZZER: LEDC initialization failed");
+  }
 
   systemState.buzzer.pattern = BuzzerPattern::OFF;
   systemState.buzzer.toneOn = false;
@@ -68,22 +87,21 @@ void initializeBuzzer() {
 }
 
 void updateBuzzer(uint32_t now) {
-  const BuzzerPattern prevPattern = systemState.buzzer.pattern;
+  const BuzzerPattern previousPattern = systemState.buzzer.pattern;
   BuzzerPattern nextPattern = BuzzerPattern::OFF;
 
   if (isDistanceFresh(systemState.distance, now)) {
-    nextPattern = evaluatePattern(prevPattern, systemState.distance.valueCm);
+    nextPattern =
+        evaluatePattern(previousPattern, systemState.distance.valueCm);
   }
 
-  if (nextPattern != prevPattern) {
+  if (nextPattern != previousPattern) {
     systemState.buzzer.pattern = nextPattern;
     systemState.buzzer.phaseAt = now;
-    if (nextPattern == BuzzerPattern::CONTINUOUS) {
-      setTone(true);
-    } else if (nextPattern == BuzzerPattern::OFF) {
+
+    if (nextPattern == BuzzerPattern::OFF) {
       setTone(false);
     } else {
-      // Mulai fase bunyi segera saat masuk pola beep baru
       setTone(true);
     }
   }
@@ -98,16 +116,20 @@ void updateBuzzer(uint32_t now) {
     case BuzzerPattern::SLOW_BEEP: {
       uint32_t onMs = 400;
       uint32_t offMs = 600;
+
       if (systemState.buzzer.pattern == BuzzerPattern::MEDIUM_BEEP) {
         onMs = 150;
         offMs = 350;
-      } else if (systemState.buzzer.pattern == BuzzerPattern::FAST_BEEP) {
+      } else if (systemState.buzzer.pattern ==
+        BuzzerPattern::FAST_BEEP) {
         onMs = 80;
         offMs = 120;
       }
 
       const uint32_t elapsed = now - systemState.buzzer.phaseAt;
-      const uint32_t targetMs = systemState.buzzer.toneOn ? onMs : offMs;
+      const uint32_t targetMs =
+          systemState.buzzer.toneOn ? onMs : offMs;
+
       if (elapsed >= targetMs) {
         systemState.buzzer.phaseAt = now;
         setTone(!systemState.buzzer.toneOn);

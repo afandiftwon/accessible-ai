@@ -24,7 +24,7 @@ bool isDetectionFresh(uint32_t now) {
 void processDetectionPayload(char topic[], char payload[], int length) {
   if (strcmp(topic, config::TOPIC_DETECTION) != 0) return;
 
-  StaticJsonDocument<2048> packet;
+  JsonDocument packet;
   const DeserializationError error = deserializeJson(packet, payload, length);
   if (error) {
     publishEvent("invalid_detection_json");

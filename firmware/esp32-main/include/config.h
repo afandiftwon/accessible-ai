@@ -4,10 +4,10 @@
 
 namespace accessable {
 namespace config {
-constexpr uint8_t OLED_SDA = 21;
-constexpr uint8_t OLED_SCL = 22;
-constexpr uint8_t TRIG_PIN = 25;
-constexpr uint8_t ECHO_PIN = 26;
+constexpr uint8_t OLED_SDA = 32;
+constexpr uint8_t OLED_SCL = 33;
+constexpr uint8_t TRIG_PIN = 13;
+constexpr uint8_t ECHO_PIN = 12;
 constexpr uint8_t BUZZER_PIN = 27;
 constexpr uint32_t SENSOR_INTERVAL_MS = 100;
 constexpr uint32_t TELEMETRY_INTERVAL_MS = 1000;
