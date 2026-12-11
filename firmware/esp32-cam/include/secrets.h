@@ -1,0 +1,3 @@
+#pragma once
+
+#define API_TOKEN "4b257b1e9cc903ce7ba47b8422c615b1a348401a875fc1ba7a751af8889789dc"

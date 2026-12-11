@@ -19,7 +19,7 @@
 // ==========================================
 
 #define SERVER_URL "https://abc-def.trycloudflare.com/api/v1/frame"
-#define API_TOKEN "YOUR_API_TOKEN"
+#define API_TOKEN "4b257b1e9cc903ce7ba47b8422c615b1a348401a875fc1ba7a751af8889789dc"
 
 // ==========================================
 // CAMERA CONFIGURATION

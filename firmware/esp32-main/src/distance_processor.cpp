@@ -1,6 +1,6 @@
 #include "distance_processor.h"
 
-#include "../include/config.h"
+#include "config.h"
 
 namespace accessable {
 namespace {

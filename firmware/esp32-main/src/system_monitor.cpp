@@ -1,6 +1,6 @@
 #include "system_monitor.h"
 
-#include "../include/system_data.h"
+#include "system_data.h"
 #include "mqtt_manager.h"
 #include "wifi_manager.h"
 

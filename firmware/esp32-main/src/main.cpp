@@ -1,8 +1,7 @@
 
 #include <Arduino.h>
-
-#include "../include/config.h"
-#include "../include/system_data.h"
+#include "config.h"
+#include "system_data.h"
 #include "buzzer_manager.h"
 #include "display_manager.h"
 #include "mqtt_manager.h"
