@@ -1,6 +1,7 @@
 #include "mqtt_manager.h"
 
 #include <ArduinoJson.h>
+#include <WiFi.h>
 #include <MQTT.h>
 #include <WiFiClientSecure.h>
 
@@ -13,6 +14,7 @@
 
 namespace accessable {
 namespace {
+WiFiClient localClient;
 WiFiClientSecure secureClient;
 MQTTClient mqtt(2048, 2048);
 uint32_t lastAttemptMs = 0;
@@ -25,8 +27,15 @@ void mqttMessage(MQTTClient* client, char topic[], char payload[], int length) {
 }  // namespace
 
 void initializeMqtt() {
-  secureClient.setInsecure();
-  mqtt.begin(config::MQTT_HOST, config::MQTT_PORT, secureClient);
+  if (config::MQTT_TLS) {
+    secureClient.setInsecure();
+    secureClient.setTimeout(config::MQTT_SOCKET_TIMEOUT_SECONDS);
+    secureClient.setHandshakeTimeout(config::MQTT_HANDSHAKE_TIMEOUT_SECONDS);
+    mqtt.begin(config::MQTT_HOST, config::MQTT_PORT, secureClient);
+  } else {
+    localClient.setTimeout(config::MQTT_SOCKET_TIMEOUT_SECONDS);
+    mqtt.begin(config::MQTT_HOST, config::MQTT_PORT, localClient);
+  }
   mqtt.onMessageAdvanced(mqttMessage);
   mqtt.setKeepAlive(30);
   mqtt.setTimeout(250);
@@ -47,6 +56,7 @@ void publishStatus(const char* status) {
   if (!mqtt.connected()) return;
   JsonDocument payload;
   payload["device_id"] = config::DEVICE_ID;
+  payload["device"] = "esp32-devkit";
   payload["status"] = status;
   payload["timestamp"] = nullptr;
   payload["uptime_ms"] = millis();
@@ -98,7 +108,6 @@ void publishTelemetry(uint32_t now) {
   if (!mqtt.connected()) return;
 
   const bool sensorFresh = isDistanceFresh(systemState.distance, now);
-  const bool detectionFresh = isDetectionFresh(now);
 
   JsonDocument payload;
   payload["device_id"] = config::DEVICE_ID;
@@ -113,7 +122,7 @@ void publishTelemetry(uint32_t now) {
 
   JsonObject buzzerJson = payload["buzzer"].to<JsonObject>();
   buzzerJson["state"] =
-      systemState.buzzer.pattern == BuzzerPattern::OFF ? "off" : "active";
+      systemState.buzzer.pattern == BuzzerPattern::OFF ? "inactive" : "active";
   buzzerJson["pattern"] = buzzerPatternName();
 
   JsonObject systemJson = payload["system"].to<JsonObject>();
@@ -123,20 +132,6 @@ void publishTelemetry(uint32_t now) {
   systemJson["oled"] = systemState.oledAvailable;
   systemJson["buzzer"] =
       systemState.buzzer.pattern != BuzzerPattern::OFF;
-
-  JsonObject detectionJson = payload["detection"].to<JsonObject>();
-  detectionJson["label"] =
-      detectionFresh && systemState.detection.valid
-          ? systemState.detection.label
-          : "";
-  detectionJson["confidence"] =
-      detectionFresh && systemState.detection.valid
-          ? systemState.detection.confidence
-          : 0.0f;
-  detectionJson["valid"] =
-      detectionFresh && systemState.detection.valid;
-  detectionJson["stale"] =
-      systemState.detection.sequenceReceived && !detectionFresh;
 
   char buffer[768];
   serializeJson(payload, buffer, sizeof(buffer));

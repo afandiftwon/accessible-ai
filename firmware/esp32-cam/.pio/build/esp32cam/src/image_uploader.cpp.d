@@ -234,4 +234,5 @@
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/mbedtls/port/include/aes/esp_aes.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/aes_types.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/mbedtls/mbedtls/include/mbedtls/error.h \
- include/image_uploader.h include/upload_packet.h include/config.h
+ include/image_uploader.h include/upload_packet.h include/config.h \
+ include/secrets.h

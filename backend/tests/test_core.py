@@ -45,6 +45,12 @@ def test_telemetry_schema():
         "distance": {"value_cm": 75.2, "valid": True}, "buzzer": {"state": "active", "pattern": "slow_beep"},
         "system": {"wifi": True, "mqtt": True, "ultrasonic": True, "oled": True, "buzzer": True}}
     assert TelemetryMessage.model_validate(payload).distance.value_cm == 75.2
+    payload["buzzer"]["state"] = "inactive"
+    assert TelemetryMessage.model_validate(payload).buzzer.state == "inactive"
+    payload["detection"] = {}
+    with pytest.raises(ValidationError):
+        TelemetryMessage.model_validate(payload)
+    del payload["detection"]
     payload["distance"]["valid"] = "yes"
     with pytest.raises(ValidationError):
         TelemetryMessage.model_validate(payload)
@@ -71,6 +77,15 @@ def test_mqtt_payload_validation_and_sequence():
     assert not handler.handle("accessable-001/telemetry", raw)
     payload["device_id"] = "other"
     assert not handler.handle("accessable-001/telemetry", json.dumps(payload).encode())
+
+
+def test_mqtt_devkit_status_requires_device_and_updates_cache():
+    cache = StateCache()
+    handler = MqttMessageHandler(cache, "accessable-001")
+    payload = {"device_id": "accessable-001", "device": "esp32-devkit", "status": "online"}
+
+    assert handler.handle("accessable-001/status", json.dumps(payload).encode())
+    assert cache.get("devkit_status")["status"] == "online"
 
 
 def test_mock_inference():

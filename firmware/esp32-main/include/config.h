@@ -19,18 +19,21 @@ constexpr uint8_t BUZZER_PWM_CHANNEL = 0;
 constexpr uint8_t BUZZER_PWM_RESOLUTION = 8;
 
 constexpr char DEVICE_ID[] = "accessable-001";
-constexpr char MQTT_HOST[] = "xxxx.s1.eu.hivemq.cloud";
-constexpr uint16_t MQTT_PORT = 8883;
-constexpr char MQTT_USERNAME[] = "CHANGE_ME";
-constexpr char MQTT_PASSWORD[] = "CHANGE_ME";
-constexpr char WIFI_SSID[] = "CHANGE_ME";
-constexpr char WIFI_PASSWORD[] = "CHANGE_ME";
+constexpr char MQTT_HOST[] = "10.107.14.169";
+constexpr uint16_t MQTT_PORT = 1883;
+constexpr bool MQTT_TLS = false;
+constexpr uint32_t MQTT_SOCKET_TIMEOUT_SECONDS = 2;
+constexpr uint32_t MQTT_HANDSHAKE_TIMEOUT_SECONDS = 3;
+constexpr char MQTT_USERNAME[] = "accessable_user";
+constexpr char MQTT_PASSWORD[] = "rhafi";
+constexpr char WIFI_SSID[] = "tes";
+constexpr char WIFI_PASSWORD[] = "81818181";
 
 constexpr char TOPIC_DETECTION[] = "accessable-001/detection";
 constexpr char TOPIC_TELEMETRY[] = "accessable-001/telemetry";
 constexpr char TOPIC_STATUS[] = "accessable-001/status";
 constexpr char TOPIC_EVENTS[] = "accessable-001/events";
 constexpr char LWT_OFFLINE[] =
-    "{\"device_id\":\"accessable-001\",\"status\":\"offline\",\"uptime_ms\":0}";
+    "{\"device_id\":\"accessable-001\",\"device\":\"esp32-devkit\",\"status\":\"offline\",\"uptime_ms\":0}";
 }  // namespace config
 }  // namespace accessable

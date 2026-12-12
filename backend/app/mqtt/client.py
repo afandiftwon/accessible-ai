@@ -29,7 +29,8 @@ class MqttManager:
             return
         self.client = mqtt.Client(CallbackAPIVersion.VERSION2, client_id=self.settings.mqtt_client_id)
         self.client.username_pw_set(self.settings.mqtt_username, self.settings.mqtt_password)
-        self.client.tls_set(cert_reqs=ssl.CERT_REQUIRED, tls_version=ssl.PROTOCOL_TLS_CLIENT)
+        if self.settings.mqtt_tls:
+            self.client.tls_set(cert_reqs=ssl.CERT_REQUIRED, tls_version=ssl.PROTOCOL_TLS_CLIENT)
         self.client.reconnect_delay_set(min_delay=1, max_delay=60)
         self.client.will_set(
             "accessable-001/status",

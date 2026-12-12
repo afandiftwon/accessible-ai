@@ -1,5 +1,6 @@
-
 #pragma once
+
+#include "secrets.h"
 
 // ==========================================
 // DEVICE CONFIGURATION
@@ -18,8 +19,7 @@
 // SERVER CONFIGURATION
 // ==========================================
 
-#define SERVER_URL "https://abc-def.trycloudflare.com/api/v1/frame"
-#define API_TOKEN "4b257b1e9cc903ce7ba47b8422c615b1a348401a875fc1ba7a751af8889789dc"
+#define SERVER_URL "https://remained-playback-likelihood-jpg.trycloudflare.com/api/v1/frame"
 
 // ==========================================
 // CAMERA CONFIGURATION

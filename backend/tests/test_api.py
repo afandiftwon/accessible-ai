@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta, timezone
+
+
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -39,6 +42,21 @@ def test_frame_success_and_duplicate_sequence(client, auth_headers, jpeg_bytes):
 def test_state_requires_auth(client):
     assert client.get("/api/v1/state").status_code == 401
     assert client.get("/api/v1/state", headers={"Authorization": "Bearer test-secret"}).status_code == 200
+
+
+def test_camera_status_uses_recent_frame_as_heartbeat(client, auth_headers, jpeg_bytes, settings):
+    settings.camera_status_timeout_seconds = 5
+    upload = client.post("/api/v1/frame", content=jpeg_bytes, headers=auth_headers)
+    assert upload.status_code == 200
+
+    headers = {"Authorization": "Bearer test-secret"}
+    state = client.get("/api/v1/state", headers=headers).json()
+    assert state["camera_status"]["status"] == "online"
+
+    stale_timestamp = (datetime.now(timezone.utc) - timedelta(seconds=10)).isoformat()
+    client.app.state.cache.set("latest_frame_updated_at", stale_timestamp)
+    stale_state = client.get("/api/v1/state", headers=headers).json()
+    assert stale_state["camera_status"]["status"] == "offline"
 
 
 def test_rate_limit(client, auth_headers, jpeg_bytes, settings):

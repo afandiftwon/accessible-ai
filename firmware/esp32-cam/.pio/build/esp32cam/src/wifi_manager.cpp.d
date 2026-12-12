@@ -193,4 +193,4 @@
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiUdp.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/Udp.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/cbuf.h \
- include/wifi_manager.h include/config.h
+ include/wifi_manager.h include/config.h include/secrets.h

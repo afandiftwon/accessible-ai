@@ -30,24 +30,33 @@ backend/
 Disarankan Python 3.11 atau lebih baru.
 
 ```bash
+cp .env.example .env
 cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
 ```
 
-Isi `.env`:
+Isi `.env` di direktori root repository. Backend membacanya dari lokasi repository, jadi konfigurasi tetap terbaca saat FastAPI dijalankan dari `backend/`:
 
 - `API_TOKEN`: token acak panjang untuk ESP32-CAM dan dashboard.
 - `DEVICE_ID`: `accessable-001` sesuai TDS.
-- `MQTT_HOST`: hostname cluster HiveMQ Cloud tanpa skema.
-- `MQTT_PORT`: 8883.
-- `MQTT_USERNAME` dan `MQTT_PASSWORD`: kredensial HiveMQ, jangan commit `.env`.
+- `MQTT_HOST`: `127.0.0.1` untuk backend lokal; gunakan alamat LAN host yang dapat dijangkau ESP32 di firmware.
+- `MQTT_PORT`: `1883` untuk Mosquitto lokal tanpa TLS, atau `8883` untuk HiveMQ Cloud.
+- `MQTT_TLS`: `false` untuk Mosquitto lokal; `true` untuk HiveMQ Cloud.
+- `MQTT_USERNAME` dan `MQTT_PASSWORD`: harus cocok dengan password file Mosquitto atau kredensial HiveMQ; jangan commit `.env`.
 - `INFERENCE_MODE=mock` untuk pengembangan/testing.
 - `EDGE_IMPULSE_MODEL_PATH` dan `INFERENCE_MODE=edge-impulse` hanya setelah adapter runtime resmi dipasang.
+- `CAMERA_STATUS_TIMEOUT_SECONDS` (default `5`): batas umur frame terakhir sebelum status ESP32-CAM menjadi `offline`.
+- `TUNNEL_STATUS`: status tunnel manual; gunakan `online` hanya selama tunnel aktif. Nilai ini tidak diperiksa otomatis.
 
 `MQTT` otomatis nonaktif jika host/username/password belum diisi. Backend tetap bisa berjalan tanpa broker.
+
+Firmware ESP32-DevKit menggunakan Mosquitto lokal lewat port `1883` tanpa TLS secara default. Broker harus mengizinkan koneksi dari LAN dan port tersebut jangan diekspos ke internet. Backend lokal memakai `127.0.0.1`; firmware harus memakai alamat LAN komputer yang menjalankan broker, bukan `127.0.0.1` atau nama container Docker.
+
+## Firmware ESP32-CAM
+
+Set `API_TOKEN` in the root `.env`, then copy `firmware/esp32-cam/include/secrets.h.example` to `firmware/esp32-cam/include/secrets.h` and put the same token there. The local `secrets.h` is git-ignored. Build with `pio run -d firmware/esp32-cam`; upload only after confirming the selected serial port belongs to the ESP32-CAM.
 
 ## Menjalankan FastAPI
 
@@ -99,13 +108,40 @@ Dashboard refresh berkala menggunakan Streamlit fragment dan hanya melakukan HTT
 
 ## Cloudflare Tunnel
 
-Jalankan FastAPI pada `127.0.0.1:8000`, lalu konfigurasi tunnel Cloudflare dengan origin service `http://127.0.0.1:8000`. Untuk named tunnel, buat hostname publik pada dashboard Cloudflare Zero Trust dan arahkan ke origin tersebut. Pastikan hostname HTTPS yang dipakai firmware mengarah ke route FastAPI. Jangan membuka port router inbound. Tunnel status belum dideteksi otomatis; `TUNNEL_STATUS` hanya nilai konfigurasi manual (`unknown` secara default).
+Jalankan FastAPI pada `127.0.0.1:8000`, lalu konfigurasi tunnel Cloudflare dengan origin service `http://127.0.0.1:8000`. Saat backend dijalankan melalui Docker Compose, `127.0.0.1:8002` juga tersedia sebagai alias loopback ke port container `8000` untuk tunnel yang sudah memakai port tersebut. Untuk named tunnel, buat hostname publik pada dashboard Cloudflare Zero Trust dan arahkan ke origin tersebut. Pastikan hostname HTTPS yang dipakai firmware mengarah ke route FastAPI. Jangan membuka port router inbound. Tunnel status belum dideteksi otomatis; `TUNNEL_STATUS` hanya nilai konfigurasi manual (`unknown` secara default).
+
+Status `unknown` untuk kamera berarti belum ada frame yang berhasil diterima. Setelah frame masuk, kamera dianggap `online` selama frame terakhir lebih baru dari `CAMERA_STATUS_TIMEOUT_SECONDS`; sesudahnya menjadi `offline`. Status ESP32-DevKit baru muncul setelah koneksi MQTT berhasil, sehingga broker/kredensial harus dikonfigurasi dan firmware DevKit harus dibuild serta di-upload ulang. Untuk mengubah status tunnel, set `TUNNEL_STATUS=online` di environment backend hanya ketika tunnel aktif, lalu restart backend.
 
 ## Edge Impulse Linux `.eim`
 
-Model path dibaca dari `EDGE_IMPULSE_MODEL_PATH`. Namun file `.eim` bukan bukti bahwa executable/runtime tertentu tersedia. Dokumentasi resmi Edge Impulse untuk Linux: <https://docs.edgeimpulse.com/docs/edge-impulse-for-linux>.
+Backend menjalankan model `.eim` di Linux menggunakan Edge Impulse Linux Python SDK
+(`ImageImpulseRunner`) dan OpenCV headless. ESP32-CAM hanya mengirim JPEG; inference
+tidak berjalan di ESP32-CAM. Adapter memakai preprocessing image yang disediakan SDK
+agar resize mengikuti pengaturan model Edge Impulse, lalu mengubah bounding boxes
+menjadi koordinat ternormalisasi untuk detection service.
 
-Implementasi ini tidak menebak nama binary, flag, stdin/stdout protocol, ataupun API Python. `EdgeImpulseEimEngine` melakukan pemeriksaan path lalu fail-closed dengan pesan konfigurasi runtime belum tersedia. Agar inference riil aktif, verifikasi dokumentasi dan runtime yang benar-benar disediakan untuk model hasil ekspor, lalu implementasikan adapter `InferenceEngine.predict()` dengan output `RawDetection` (`label`, `confidence`, `x`, `y`, `width`, `height`). Setelah itu tambahkan integration test dengan model/runtime tersebut. Jangan set mode `edge-impulse` sebelum adapter selesai.
+Untuk menjalankan secara lokal, install ulang `backend/requirements.txt`, lalu set:
+
+```bash
+export INFERENCE_MODE=edge-impulse
+export EDGE_IMPULSE_MODEL_PATH=/absolute/path/to/backend/machine-learning/model/model.eim
+```
+
+Model harus merupakan EIM Linux yang mendukung object detection dan arsitektur host
+Linux tempat backend berjalan. Adapter menyalin model ke direktori sementara dan
+memberi executable permission pada salinan itu; file sumber tidak diubah. Dengan
+Docker Compose, model di-mount dari `backend/machine-learning/model` ke `/app/model`,
+dan path default container adalah `/app/model/model.eim`. Pastikan model ada sebelum
+menjalankan container. Runtime EIM dipakai melalui SDK resmi; jika model tidak dapat
+dimulai atau outputnya bukan `bounding_boxes`, backend melaporkan error saat start
+atau pemrosesan, bukan membuat hasil deteksi tiruan.
+
+Detection service hanya menampilkan label `Mobil`, `Motor`, dan `Orang`. Model
+yang tersedia saat implementasi ini (`backend/machine-learning/model/model.eim`)
+melaporkan label `Mobil`, `Orang`, dan `cone`; karena itu `cone` difilter dan model
+ini tidak dapat mendeteksi `Motor` sampai model dilatih/ekspor dengan kelas tersebut.
+
+Referensi SDK: <https://github.com/edgeimpulse/linux-sdk-python>.
 
 ## HiveMQ Cloud
 
