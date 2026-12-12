@@ -133,4 +133,4 @@
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp32/spiram.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/io_pin_remap.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
- include/retry_manager.h include/config.h
+ include/retry_manager.h include/config.h include/secrets.h

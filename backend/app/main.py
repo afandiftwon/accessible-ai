@@ -38,6 +38,7 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         mqtt_manager.stop()
+        engine.close()
         cache.set("fastapi_status", "stopped")
 
 

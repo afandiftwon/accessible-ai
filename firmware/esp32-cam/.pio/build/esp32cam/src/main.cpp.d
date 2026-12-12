@@ -133,8 +133,8 @@
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp32/spiram.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/io_pin_remap.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
- include/config.h include/upload_packet.h include/status_manager.h \
- include/camera_manager.h \
+ include/config.h include/secrets.h include/upload_packet.h \
+ include/status_manager.h include/camera_manager.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp32-camera/driver/include/esp_camera.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/ledc.h \
  /home/rhafi-ganteng/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/ledc_types.h \

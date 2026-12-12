@@ -1,4 +1,5 @@
 import hmac
+from datetime import datetime, timezone
 from fastapi import APIRouter, Header, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from app.services.frame_service import FrameRejected
@@ -17,7 +18,22 @@ async def state(request: Request, authorization: str | None = Header(default=Non
     if not token or not authorization or not authorization.startswith("Bearer ") or not hmac.compare_digest(authorization[7:], token):
         raise HTTPException(status_code=401, detail="Unauthorized")
     snapshot = request.app.state.cache.snapshot()
-    snapshot["latest_frame_available"] = request.app.state.cache.get("latest_frame_jpeg") is not None
+    latest_frame = request.app.state.cache.get("latest_frame_jpeg")
+    snapshot["latest_frame_available"] = latest_frame is not None
+    frame_timestamp = snapshot.get("latest_frame_updated_at")
+    if frame_timestamp:
+        last_seen = datetime.fromisoformat(frame_timestamp.replace("Z", "+00:00"))
+        age_seconds = (datetime.now(timezone.utc) - last_seen).total_seconds()
+        snapshot["camera_status"] = {
+            "device": "esp32-cam",
+            "device_id": request.app.state.settings.device_id,
+            "status": (
+                "online"
+                if 0 <= age_seconds <= request.app.state.settings.camera_status_timeout_seconds
+                else "offline"
+            ),
+            "last_seen": frame_timestamp,
+        }
     return snapshot
 
 
